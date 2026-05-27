@@ -1,0 +1,618 @@
+{
+  "name": "Intelligent real-time financial fraud detection and risk scoring engine 2",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "transaction-risk-gemini",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Transaction Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [
+        400,
+        704
+      ],
+      "webhookId": "YOUR_WEBHOOKID",
+      "typeVersion": 2.1
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "YOUR_ID",
+              "name": "highRiskThreshold",
+              "type": "number",
+              "value": 70
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "transactionHoldApiUrl",
+              "type": "string",
+              "value": "<__PLACEHOLDER_VALUE__Transaction hold API endpoint URL__>"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "fraudAlertChannel",
+              "type": "string",
+              "value": "<__PLACEHOLDER_VALUE__Slack channel ID for fraud alerts__>"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "fraudTeamEmail",
+              "type": "string",
+              "value": "<__PLACEHOLDER_VALUE__Fraud team email address__>"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "incidentLogSheetId",
+              "type": "string",
+              "value": "<__PLACEHOLDER_VALUE__Google Sheets ID for incident logging__>"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Workflow Configuration",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        624,
+        704
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Transaction Data:\nAmount: {{ $json.amount }}\nCurrency: {{ $json.currency }}\nMerchant: {{ $json.merchant }}\nCustomer ID: {{ $json.customerId }}\nCredit Score: {{ $json.creditScore }}\nTransaction Location: {{ $json.location }}\nTransaction Time: {{ $json.timestamp }}\nPrevious Transaction History: {{ $json.transactionHistory }}\nAccount Age: {{ $json.accountAge }}\nDevice Info: {{ $json.deviceInfo }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert fraud detection AI analyzing financial transactions in real-time.\n\nYour task is to:\n1. Analyze the transaction data including amount, merchant, location, timing, and customer behavior patterns\n2. Evaluate the customer's credit score and transaction history\n3. Identify fraud signals such as:\n   - Unusual transaction amounts or patterns\n   - Geographic anomalies (location mismatches)\n   - Time-based anomalies (unusual hours)\n   - Velocity checks (too many transactions in short time)\n   - Device fingerprint mismatches\n   - Merchant category risks\n4. Calculate a risk score from 0-100 where:\n   - 0-30: Low risk (normal transaction)\n   - 31-69: Medium risk (monitor)\n   - 70-100: High risk (potential fraud)\n5. Provide specific fraud indicators detected\n6. Recommend action (approve, review, or block)\n\nReturn your analysis in the structured JSON format."
+        }
+      },
+      "id": "YOUR_ID",
+      "name": "Fraud Detection AI Agent",
+      "type": "YOUR_EMAIL",
+      "position": [
+        848,
+        704
+      ],
+      "typeVersion": 3
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"type\": \"object\",\n\t\"properties\": {\n\t\t\"riskScore\": {\n\t\t\t\"type\": \"number\",\n\t\t\t\"description\": \"Risk score from 0-100\"\n\t\t},\n\t\t\"riskLevel\": {\n\t\t\t\"type\": \"string\",\n\t\t\t\"description\": \"Risk level: low, medium, or high\"\n\t\t},\n\t\t\"fraudIndicators\": {\n\t\t\t\"type\": \"array\",\n\t\t\t\"items\": {\n\t\t\t\t\"type\": \"string\"\n\t\t\t},\n\t\t\t\"description\": \"List of specific fraud signals detected\"\n\t\t},\n\t\t\"recommendation\": {\n\t\t\t\"type\": \"string\",\n\t\t\t\"description\": \"Recommended action: approve, review, or block\"\n\t\t},\n\t\t\"reasoning\": {\n\t\t\t\"type\": \"string\",\n\t\t\t\"description\": \"Explanation of the risk assessment\"\n\t\t}\n\t}\n}"
+      },
+      "id": "YOUR_ID",
+      "name": "Risk Score Output Parser",
+      "type": "YOUR_EMAIL",
+      "position": [
+        984,
+        928
+      ],
+      "typeVersion": 1.3
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "YOUR_ID",
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              },
+              "leftValue": "={{ $json.riskScore }}",
+              "rightValue": "={{ $('Workflow Configuration').first().json.highRiskThreshold }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Check Risk Level",
+      "type": "n8n-nodes-base.if",
+      "position": [
+        1200,
+        704
+      ],
+      "typeVersion": 2.3
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "YOUR_URL",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "transactionId",
+              "value": "={{ $('Transaction Webhook').first().json.transactionId }}"
+            },
+            {
+              "name": "action",
+              "value": "HOLD"
+            },
+            {
+              "name": "riskScore",
+              "value": "={{ $json.riskScore }}"
+            },
+            {
+              "name": "reason",
+              "value": "={{ $json.reasoning }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Hold Transaction",
+      "type": "YOUR_API_ENDPOINT",
+      "position": [
+        1424,
+        608
+      ],
+      "typeVersion": 4.3
+    },
+    {
+      "parameters": {
+        "authentication": "oAuth2",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0B6Z3EEGKS",
+          "mode": "id"
+        },
+        "text": "=\ud83d\udea8 *HIGH RISK TRANSACTION DETECTED*\n\n*Transaction ID:* {{ $('Transaction Webhook').first().json.transactionId }}\n*Risk Score:* {{ $json.riskScore }}/100\n*Customer ID:* {{ $('Transaction Webhook').first().json.customerId }}\n*Amount:* {{ $('Transaction Webhook').first().json.amount }} {{ $('Transaction Webhook').first().json.currency }}\n*Merchant:* {{ $('Transaction Webhook').first().json.merchant }}\n\n*Fraud Indicators:*\n{{ $json.fraudIndicators.join(\"\\n\") }}\n\n*Recommendation:* {{ $json.recommendation }}\n*Reasoning:* {{ $json.reasoning }}\n\n\u26a0\ufe0f Transaction has been HELD for review.",
+        "otherOptions": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Send High Risk Alert",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1648,
+        608
+      ],
+      "webhookId": "YOUR_WEBHOOKID",
+      "typeVersion": 2.4,
+      "credentials": "REMOVED_FOR_GITHUB_UPLOAD"
+    },
+    {
+      "parameters": {
+        "fromEmail": "YOUR_EMAIL",
+        "toEmail": "YOUR_TOEMAIL",
+        "subject": "=URGENT: High Risk Transaction Alert - ID {{ $('Transaction Webhook').first().json.transactionId }}",
+        "html": "=<h2 style=\"color: #d32f2f;\">\ud83d\udea8 HIGH RISK TRANSACTION DETECTED</h2>\n\n<p><strong>A potentially fraudulent transaction has been flagged and held for review.</strong></p>\n\n<h3>Transaction Details:</h3>\n<ul>\n  <li><strong>Transaction ID:</strong> {{ $('Transaction Webhook').first().json.transactionId }}</li>\n  <li><strong>Customer ID:</strong> {{ $('Transaction Webhook').first().json.customerId }}</li>\n  <li><strong>Amount:</strong> {{ $('Transaction Webhook').first().json.amount }} {{ $('Transaction Webhook').first().json.currency }}</li>\n  <li><strong>Merchant:</strong> {{ $('Transaction Webhook').first().json.merchant }}</li>\n  <li><strong>Location:</strong> {{ $('Transaction Webhook').first().json.location }}</li>\n  <li><strong>Timestamp:</strong> {{ $('Transaction Webhook').first().json.timestamp }}</li>\n</ul>\n\n<h3>Risk Assessment:</h3>\n<ul>\n  <li><strong>Risk Score:</strong> {{ $json.riskScore }}/100</li>\n  <li><strong>Risk Level:</strong> {{ $json.riskLevel }}</li>\n  <li><strong>Recommendation:</strong> {{ $json.recommendation }}</li>\n</ul>\n\n<h3>Fraud Indicators Detected:</h3>\n<ul>\n  {{ $json.fraudIndicators.map(indicator => `<li>${indicator}</li>`).join(\"\") }}\n</ul>\n\n<h3>AI Analysis:</h3>\n<p>{{ $json.reasoning }}</p>\n\n<p style=\"color: #d32f2f;\"><strong>\u26a0\ufe0f The transaction has been automatically HELD. Please review immediately.</strong></p>",
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Email Fraud Team",
+      "type": "n8n-nodes-base.emailSend",
+      "position": [
+        1872,
+        608
+      ],
+      "webhookId": "YOUR_WEBHOOKID",
+      "typeVersion": 2.1,
+      "credentials": "REMOVED_FOR_GITHUB_UPLOAD"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "18DwKpidiUWQtIdFZsV6XVtMytQnU-jZNS0Laxp328hs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "sheet",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Log High Risk Incident",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        2320,
+        608
+      ],
+      "typeVersion": 4.7,
+      "credentials": "REMOVED_FOR_GITHUB_UPLOAD"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "18DwKpidiUWQtIdFZsV6XVtMytQnU-jZNS0Laxp328hs",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "transactionId"
+          ],
+          "schema": [
+            {
+              "id": "YOUR_ID",
+              "displayName": "transactionId",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "YOUR_ID",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YOUR_ID",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YOUR_ID",
+              "displayName": "riskScore",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YOUR_ID",
+              "displayName": "output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Log Low Risk Transaction",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1424,
+        800
+      ],
+      "typeVersion": 4.7,
+      "credentials": "REMOVED_FOR_GITHUB_UPLOAD"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "YOUR_ID",
+              "name": "logTimestamp",
+              "type": "string",
+              "value": "={{ $now.toISO() }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "transactionId",
+              "type": "string",
+              "value": "={{ $('Transaction Webhook').first().json.transactionId }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "customerId",
+              "type": "string",
+              "value": "={{ $('Transaction Webhook').first().json.customerId }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "amount",
+              "type": "number",
+              "value": "={{ $('Transaction Webhook').first().json.amount }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "currency",
+              "type": "string",
+              "value": "={{ $('Transaction Webhook').first().json.currency }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "merchant",
+              "type": "string",
+              "value": "={{ $('Transaction Webhook').first().json.merchant }}"
+            },
+            {
+              "id": "YOUR_ID",
+              "name": "status",
+              "type": "string",
+              "value": "HELD"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "YOUR_ID",
+      "name": "Prepare Incident Log Data",
+      "type": "n8n-nodes-base.set",
+      "position": [
+        2096,
+        608
+      ],
+      "typeVersion": 3.4
+    },
+    {
+      "parameters": {
+        "content": "## Detect & Score\n**What:** Webhook receives transactions;Google Gemini analyzes fraud indicators and generates risk scores.\n**Why:** Real-time AI analysis catches anomalies instantly; risk scores enable automated decisions.",
+        "height": 528,
+        "width": 784,
+        "color": 7
+      },
+      "id": "YOUR_ID",
+      "name": "Sticky Note4",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        344,
+        544
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "\n## Risk-YOUR_GEMINI_KEY Routing\n**What:** Conditional logic branches, high-risk transactions held and alerted; low-risk logged automatically.\n**Why:** Tiered response prevents fraud while minimizing false positives \n",
+        "height": 560,
+        "width": 672,
+        "color": 7
+      },
+      "id": "YOUR_ID",
+      "name": "Sticky Note5",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1136,
+        400
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## Escalation & Documentation\n**What:** High-risk alerts sent to fraud team; all incidents logged to Google Sheets and incident database.\n**Why:** Immediate escalation enables fast investigation; ",
+        "height": 656,
+        "width": 672,
+        "color": 7
+      },
+      "id": "YOUR_ID",
+      "name": "Sticky Note6",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1808,
+        208
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "YOUR_EMAIL",
+      "typeVersion": 1.1,
+      "position": [
+        704,
+        912
+      ],
+      "id": "YOUR_ID",
+      "name": "Google Gemini Chat Model",
+      "credentials": "REMOVED_FOR_GITHUB_UPLOAD"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1696,
+        1088
+      ],
+      "id": "YOUR_ID",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1904,
+        1088
+      ],
+      "id": "YOUR_ID",
+      "name": "Sticky Note1"
+    }
+  ],
+  "pinData": {
+    "Transaction Webhook": [
+      {
+        "json": {
+          "transactionId": "YOUR_TRANSACTIONID",
+          "amount": 7500,
+          "status": "HIGH RISK",
+          "customerName": "Vishnu",
+          "fraudTeamEmail": "YOUR_EMAIL"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Check Risk Level": {
+      "main": [
+        [
+          {
+            "node": "Hold Transaction",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Low Risk Transaction",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Fraud Team": {
+      "main": [
+        [
+          {
+            "node": "Prepare Incident Log Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hold Transaction": {
+      "main": [
+        [
+          {
+            "node": "Send High Risk Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transaction Webhook": {
+      "main": [
+        [
+          {
+            "node": "Workflow Configuration",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send High Risk Alert": {
+      "main": [
+        [
+          {
+            "node": "Email Fraud Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Workflow Configuration": {
+      "main": [
+        [
+          {
+            "node": "Fraud Detection AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fraud Detection AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Check Risk Level",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Risk Score Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Fraud Detection AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Incident Log Data": {
+      "main": [
+        [
+          {
+            "node": "Log High Risk Incident",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Fraud Detection AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "YOUR_VERSIONID",
+  "meta": {
+    "templateId": "YOUR_TEMPLATEID",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "YOUR_INSTANCEID"
+  },
+  "id": "YOUR_ID",
+  "tags": []
+}

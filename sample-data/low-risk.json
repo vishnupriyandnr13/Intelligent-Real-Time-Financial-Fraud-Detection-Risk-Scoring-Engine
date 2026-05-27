@@ -1,0 +1,20 @@
+{
+  "transactionId": "TX-LOW-1001",
+  "amount": 120,
+  "currency": "USD",
+  "merchant": "Amazon",
+  "customerId": "CUST-1001",
+  "creditScore": 780,
+  "location": "New York, USA",
+  "timestamp": "2026-05-27T10:15:00Z",
+  "transactionHistory": "Consistent purchasing behavior detected",
+  "accountAge": "5 years",
+  "deviceInfo": "Known iPhone Device",
+  "paymentMethod": "Credit Card",
+  "merchantCategory": "Retail",
+  "transactionType": "Online Purchase",
+  "ipAddress": "192.168.1.10",
+  "customerStatus": "Verified",
+  "dailyTransactionCount": 2,
+  "averageTransactionAmount": 150
+}
