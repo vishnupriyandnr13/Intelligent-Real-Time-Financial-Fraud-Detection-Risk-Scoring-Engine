@@ -257,36 +257,6 @@ curl -X POST https://nvpriya.app.n8n.cloud/webhook/transaction-risk-gemini \
 }'
 ```
 
----
-
-# Repository Structure
-
-```text
-intelligent-fraud-risk-engine/
-│
-├── README.md
-├── LICENSE
-├── .gitignore
-│
-├── workflow/
-│   └── fraud-detection-workflow.json
-│
-├── screenshots/
-│   ├── workflow-full.png
-│   ├── slack-alert.png
-│   └── incident-log.png
-│
-├── sample-data/
-│   ├── low-risk.json
-│   ├── medium-risk.json
-│   └── high-risk.json
-│
-└── assets/
-    └── architecture-diagram.png
-```
-
----
-
 # Setup Instructions
 
 ## 1. Create n8n Cloud Account
