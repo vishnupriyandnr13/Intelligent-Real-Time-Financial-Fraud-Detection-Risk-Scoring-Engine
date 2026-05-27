@@ -1,0 +1,36 @@
+# Environment variables
+.env
+.env.local
+.env.production
+
+# Logs
+*.log
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# IDE files
+.vscode/
+.idea/
+
+# Temporary files
+tmp/
+temp/
+
+# Cache files
+.cache/
+
+# Backup files
+*.bak
+*.swp
+*.swo
+
+# Sensitive credentials
+credentials.json
+service-account.json
+
+# Exported sensitive workflow backups
+workflow-backup.json
+secure-workflow.json
