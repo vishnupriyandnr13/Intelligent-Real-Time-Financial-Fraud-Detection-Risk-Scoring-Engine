@@ -4,8 +4,6 @@ An AI-powered real-time fraud detection and intelligent risk scoring workflow bu
 
 This system analyzes incoming financial transactions in real time, detects suspicious fraud patterns using Generative AI, calculates fraud risk scores, triggers automated fraud escalation workflows, and logs incidents for compliance and monitoring.
 
----
-
 # Project Overview
 
 This workflow simulates a real-world banking and fintech fraud detection pipeline where incoming transactions are evaluated using AI-driven behavioral analysis and automated decision-making.
@@ -19,7 +17,6 @@ The system:
 - Logs incidents into Google Sheets
 - Supports automated transaction hold workflows
 
----
 
 # Deployment
 
@@ -36,8 +33,6 @@ Production Endpoint:
 https://nvpriya.app.n8n.cloud
 ```
 
----
-
 # Key Features
 
 - Real-time transaction monitoring
@@ -51,7 +46,6 @@ https://nvpriya.app.n8n.cloud
 - Incident logging & audit trail
 - Low-code workflow orchestration using n8n Cloud
 
----
 
 # Workflow Architecture
 
@@ -348,7 +342,6 @@ SMTP_PASSWORD=
 GOOGLE_SHEET_ID=
 ```
 
----
 
 # Screenshots
 
